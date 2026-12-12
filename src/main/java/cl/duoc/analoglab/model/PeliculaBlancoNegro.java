@@ -22,12 +22,12 @@ public class PeliculaBlancoNegro extends MaterialFotografico implements Procesab
 
     @Override
     public String obtenerTipoRevelado() {
-        return "Blanco y negro";
+        return reveladorRecomendado;
     }
 
     @Override
-    public String obtenerProcesoRevelado() {
-        return reveladorRecomendado;
+    public boolean esProcesable() {
+        return "Disponible".equalsIgnoreCase(getEstado());
     }
 
     public String getTipoEmulsion() {

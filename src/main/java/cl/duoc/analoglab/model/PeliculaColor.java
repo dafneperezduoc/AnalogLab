@@ -26,8 +26,8 @@ public class PeliculaColor extends MaterialFotografico implements Procesable {
     }
 
     @Override
-    public String obtenerProcesoRevelado() {
-        return procesoColor;
+    public boolean esProcesable() {
+        return "Disponible".equalsIgnoreCase(getEstado());
     }
 
     public String getProcesoColor() {
