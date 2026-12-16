@@ -40,5 +40,33 @@
             <TableColumn fx:id="correoColumn" text="Correo" prefWidth="220.0"/>
         </columns>
     </TableView>
+    <Label text="Servicios fotográficos"/>
+    <GridPane hgap="8.0" vgap="8.0">
+        <Label text="Nombre:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <TextField fx:id="servicioNombreField"
+                   GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label text="Descripción:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="servicioDescripcionField"
+                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label text="Precio:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <TextField fx:id="servicioPrecioField"
+                   GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+    </GridPane>
+    <HBox spacing="8.0">
+        <Button text="Guardar servicio" onAction="#guardarServicio"/>
+        <Button fx:id="actualizarServicioButton" text="Actualizar servicio"
+                onAction="#actualizarServicio" disable="true"/>
+        <Button text="Eliminar servicio" onAction="#eliminarServicio"/>
+        <Button text="Limpiar servicio" onAction="#limpiarServicio"/>
+    </HBox>
+    <TableView fx:id="servicioTable" prefHeight="250.0" prefWidth="600.0">
+        <columns>
+            <TableColumn fx:id="servicioIdColumn" text="ID" prefWidth="60.0"/>
+            <TableColumn fx:id="servicioNombreColumn" text="Nombre" prefWidth="160.0"/>
+            <TableColumn fx:id="servicioDescripcionColumn"
+                         text="Descripción" prefWidth="260.0"/>
+            <TableColumn fx:id="servicioPrecioColumn" text="Precio" prefWidth="100.0"/>
+        </columns>
+    </TableView>
     <Label fx:id="messageLabel"/>
 </VBox>
