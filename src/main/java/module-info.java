@@ -9,5 +9,6 @@ module cl.duoc.analoglab {
     requires mysql.connector.j;
 
     opens cl.duoc.analoglab.controller to javafx.fxml;
+    exports cl.duoc.analoglab.config;
     exports cl.duoc.analoglab;
 }
