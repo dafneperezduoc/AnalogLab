@@ -45,3 +45,6 @@ out/
 
 # Credenciales locales de MySQL
 db.properties
+.env
+.env.*
+!.env.example
