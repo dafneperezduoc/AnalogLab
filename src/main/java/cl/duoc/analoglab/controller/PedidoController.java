@@ -1,10 +1,8 @@
 package cl.duoc.analoglab.controller;
 
-import cl.duoc.analoglab.dao.PedidoDAO;
 import cl.duoc.analoglab.model.*;
+import cl.duoc.analoglab.repository.PedidoRepository;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
@@ -40,10 +38,14 @@ public class PedidoController {
     @FXML private TableColumn<Pedido, String> colFecha;
     @FXML private TableColumn<Pedido, String> colEstado;
 
-    private final PedidoDAO pedidoDAO = new PedidoDAO();
+    private final PedidoRepository repository;
 
     private final List<ServicioSeleccionable> serviciosSeleccionables =
             new ArrayList<>();
+
+    public PedidoController(PedidoRepository repository) {
+        this.repository = repository;
+    }
 
     @FXML
     public void initialize() {
@@ -119,13 +121,12 @@ public class PedidoController {
 
         try {
 
-            comboCliente.setItems(
-                    FXCollections.observableArrayList(
-                            pedidoDAO.listarClientes()));
+            repository.cargarClientes();
+            repository.cargarMaterialesDisponibles();
+            repository.cargarServicios();
 
-            comboMaterial.setItems(
-                    FXCollections.observableArrayList(
-                            pedidoDAO.listarMaterialesDisponibles()));
+            comboCliente.setItems(repository.obtenerClientes());
+            comboMaterial.setItems(repository.obtenerMaterialesDisponibles());
 
             cargarServicios();
 
@@ -135,20 +136,17 @@ public class PedidoController {
         }
     }
 
-    private void cargarServicios() throws SQLException {
+    private void cargarServicios() {
 
         contenedorServicios.getChildren().clear();
         serviciosSeleccionables.clear();
 
-        List<ServicioFotografico> servicios = pedidoDAO.listarServicios();
-
-        for (ServicioFotografico servicio : servicios) {
+        for (ServicioFotografico servicio : repository.obtenerServicios()) {
 
             CheckBox checkBox = new CheckBox(
                     servicio.getNombre() + " - $" + servicio.getPrecio());
 
-            Spinner<Integer> cantidad = new Spinner<>(
-                    1, 100, 1);
+            Spinner<Integer> cantidad = new Spinner<>(1, 100, 1);
 
             cantidad.setDisable(true);
             cantidad.setPrefWidth(85);
@@ -247,13 +245,11 @@ public class PedidoController {
 
         try {
 
-            pedidoDAO.guardarPedido(pedido, detalles);
+            repository.guardarPedido(pedido, detalles);
 
             mostrarInformacion(
                     "Pedido #" + pedido.getIdPedido() + " registrado correctamente.");
 
-            cargarDatos();
-            cargarPedidos();
             limpiarFormulario();
 
         } catch (SQLException e) {
@@ -267,11 +263,8 @@ public class PedidoController {
 
         try {
 
-            ObservableList<Pedido> pedidos =
-                    FXCollections.observableArrayList(
-                            pedidoDAO.listarPedidos());
-
-            tablaPedidos.setItems(pedidos);
+            repository.cargarPedidos();
+            tablaPedidos.setItems(repository.obtenerPedidos());
 
         } catch (SQLException e) {
 

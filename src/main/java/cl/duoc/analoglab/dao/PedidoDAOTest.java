@@ -7,7 +7,10 @@ public class PedidoDAOTest {
 
     public static void main(String[] args) {
 
-        PedidoDAO pedidoDAO = new PedidoDAO();
+        MaterialFotograficoDAOInterface materialDAO =
+                new MaterialFotograficoDAO();
+
+        PedidoDAO pedidoDAO = new PedidoDAO(materialDAO);
 
         try {
 

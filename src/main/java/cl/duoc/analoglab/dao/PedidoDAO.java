@@ -7,7 +7,6 @@ import cl.duoc.analoglab.model.MaterialFotografico;
 import cl.duoc.analoglab.model.Pedido;
 import cl.duoc.analoglab.model.ServicioFotografico;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -17,7 +16,13 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PedidoDAO {
+public class PedidoDAO implements PedidoDAOInterface {
+
+    private final MaterialFotograficoDAOInterface materialDAO;
+
+    public PedidoDAO(MaterialFotograficoDAOInterface materialDAO) {
+        this.materialDAO = materialDAO;
+    }
 
     public List<Cliente> listarClientes() throws SQLException {
 
@@ -49,7 +54,6 @@ public class PedidoDAO {
         return clientes;
     }
 
-
     public List<ServicioFotografico> listarServicios() throws SQLException {
 
         List<ServicioFotografico> servicios = new ArrayList<>();
@@ -80,12 +84,10 @@ public class PedidoDAO {
         return servicios;
     }
 
-
     public List<MaterialFotografico> listarMaterialesDisponibles()
             throws SQLException {
 
-        List<MaterialFotografico> materiales =
-                new MaterialFotograficoDAO().listarTodos();
+        List<MaterialFotografico> materiales = materialDAO.listarTodos();
 
         List<Integer> materialesAsignados = new ArrayList<>();
 
@@ -107,8 +109,8 @@ public class PedidoDAO {
                 .toList();
     }
 
-
-    public void guardarPedido(Pedido pedido, List<DetallePedido> detalles) throws SQLException {
+    public void guardarPedido(Pedido pedido, List<DetallePedido> detalles)
+            throws SQLException {
 
         String sqlPedido = """
                 INSERT INTO pedido
@@ -211,7 +213,6 @@ public class PedidoDAO {
         }
     }
 
-
     public List<Pedido> listarPedidos() throws SQLException {
 
         List<Pedido> pedidos = new ArrayList<>();
@@ -238,7 +239,7 @@ public class PedidoDAO {
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultado = statement.executeQuery()) {
 
-            List<MaterialFotografico> materiales = new MaterialFotograficoDAO().listarTodos();
+            List<MaterialFotografico> materiales = materialDAO.listarTodos();
 
             while (resultado.next()) {
 
@@ -274,11 +275,4 @@ public class PedidoDAO {
 
         return pedidos;
     }
-
-
-
-
-
-
 }
-

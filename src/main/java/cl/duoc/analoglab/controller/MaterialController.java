@@ -1,19 +1,32 @@
 package cl.duoc.analoglab.controller;
 
-import cl.duoc.analoglab.dao.MaterialFotograficoDAO;
 import cl.duoc.analoglab.model.*;
+import cl.duoc.analoglab.repository.MaterialFotograficoRepository;
+import cl.duoc.analoglab.repository.PedidoRepository;
 
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import java.sql.SQLException;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
+
 import java.io.IOException;
+import java.sql.SQLException;
 
 public class MaterialController {
+
+    private final MaterialFotograficoRepository repository;
+    private final PedidoRepository pedidoRepository;
+
+    public MaterialController(
+            MaterialFotograficoRepository repository,
+            PedidoRepository pedidoRepository) {
+
+        this.repository = repository;
+        this.pedidoRepository = pedidoRepository;
+    }
 
     @FXML private TableView<MaterialFotografico> tablaMateriales;
     @FXML private TableColumn<MaterialFotografico, Integer> colId;
@@ -39,9 +52,7 @@ public class MaterialController {
     @FXML private ComboBox<String> cmbFiltroTipo;
     @FXML private ComboBox<String> cmbFiltroEstado;
 
-    private final MaterialFotograficoDAO dao = new MaterialFotograficoDAO();
-    private final ObservableList<MaterialFotografico> materiales =
-            FXCollections.observableArrayList();
+    private FilteredList<MaterialFotografico> materialesFiltrados;
 
     private MaterialFotografico materialSeleccionado;
 
@@ -78,6 +89,11 @@ public class MaterialController {
 
         cmbFiltroTipo.setValue("Todos");
         cmbFiltroEstado.setValue("Todos");
+
+        materialesFiltrados = new FilteredList<>(
+                repository.obtenerMateriales(),
+                material -> true
+        );
 
         configurarTabla();
         configurarSeleccion();
@@ -129,7 +145,7 @@ public class MaterialController {
                 )
         );
 
-        tablaMateriales.setItems(materiales);
+        tablaMateriales.setItems(materialesFiltrados);
     }
 
     private void configurarSeleccion() {
@@ -159,19 +175,23 @@ public class MaterialController {
         txtMarca.setText(material.getMarca());
         cmbFormato.setValue(material.getFormato());
         txtISO.setText(String.valueOf(material.getSensibilidadISO()));
+
         txtExposiciones.setText(
                 String.valueOf(material.getNumeroExposiciones())
         );
+
         cmbEstado.setValue(material.getEstado());
 
         cmbTipo.setValue(obtenerTipo(material));
         actualizarCamposTipo();
 
         if (material instanceof PeliculaColor pelicula) {
+
             txtCampo1.setText(pelicula.getProcesoColor());
             txtCampo2.setText(pelicula.getPerfilColor());
 
         } else if (material instanceof PeliculaBlancoNegro pelicula) {
+
             txtCampo1.setText(pelicula.getTipoEmulsion());
             txtCampo2.setText(pelicula.getReveladorRecomendado());
         }
@@ -220,10 +240,10 @@ public class MaterialController {
 
             MaterialFotografico material = crearMaterial(0);
 
-            dao.guardar(material);
+            repository.guardar(material);
 
             mostrarMensaje("Material guardado correctamente.");
-            cargarMateriales();
+            filtrarMateriales();
             limpiarFormulario();
 
         } catch (NumberFormatException e) {
@@ -255,10 +275,10 @@ public class MaterialController {
             MaterialFotografico material =
                     crearMaterial(materialSeleccionado.getIdMaterial());
 
-            dao.actualizar(material);
+            repository.actualizar(material);
 
             mostrarMensaje("Material actualizado correctamente.");
-            cargarMateriales();
+            filtrarMateriales();
             limpiarFormulario();
 
         } catch (NumberFormatException e) {
@@ -293,10 +313,10 @@ public class MaterialController {
 
             try {
 
-                dao.eliminar(materialSeleccionado.getIdMaterial());
+                repository.eliminar(materialSeleccionado.getIdMaterial());
 
                 mostrarMensaje("Material eliminado correctamente.");
-                cargarMateriales();
+                filtrarMateriales();
                 limpiarFormulario();
 
             } catch (SQLException e) {
@@ -311,7 +331,11 @@ public class MaterialController {
         String marca = txtMarca.getText().trim();
         FormatoPelicula formato = cmbFormato.getValue();
         int iso = Integer.parseInt(txtISO.getText().trim());
-        int exposiciones = Integer.parseInt(txtExposiciones.getText().trim());
+
+        int exposiciones = Integer.parseInt(
+                txtExposiciones.getText().trim()
+        );
+
         String estado = cmbEstado.getValue();
 
         if ("Película Color".equals(cmbTipo.getValue())) {
@@ -349,6 +373,7 @@ public class MaterialController {
         }
 
         int iso = Integer.parseInt(txtISO.getText().trim());
+
         int exposiciones = Integer.parseInt(
                 txtExposiciones.getText().trim()
         );
@@ -365,7 +390,7 @@ public class MaterialController {
 
         try {
 
-            materiales.setAll(dao.listarTodos());
+            repository.cargarTodos();
             filtrarMateriales();
 
         } catch (SQLException e) {
@@ -377,33 +402,25 @@ public class MaterialController {
     @FXML
     private void filtrarMateriales() {
 
+        if (materialesFiltrados == null) {
+            return;
+        }
+
         String tipo = cmbFiltroTipo.getValue();
         String estado = cmbFiltroEstado.getValue();
 
-        try {
+        materialesFiltrados.setPredicate(material -> {
 
-            ObservableList<MaterialFotografico> filtrados =
-                    FXCollections.observableArrayList(dao.listarTodos());
+            boolean coincideTipo =
+                    tipo == null || tipo.equals("Todos") ||
+                            obtenerTipo(material).equals(tipo);
 
-            filtrados.removeIf(material -> {
+            boolean coincideEstado =
+                    estado == null || estado.equals("Todos") ||
+                            material.getEstado().equals(estado);
 
-                boolean coincideTipo =
-                        tipo == null || tipo.equals("Todos") ||
-                                obtenerTipo(material).equals(tipo);
-
-                boolean coincideEstado =
-                        estado == null || estado.equals("Todos") ||
-                                material.getEstado().equals(estado);
-
-                return !coincideTipo || !coincideEstado;
-            });
-
-            materiales.setAll(filtrados);
-
-        } catch (SQLException e) {
-
-            mostrarError("Error al filtrar: " + e.getMessage());
-        }
+            return coincideTipo && coincideEstado;
+        });
     }
 
     @FXML
@@ -444,15 +461,30 @@ public class MaterialController {
 
     @FXML
     private void abrirVentanaPedidos() {
+
         try {
+
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource(
                             "/cl/duoc/analoglab/view/pedido-view.fxml"
                     )
             );
 
+            loader.setControllerFactory(controllerClass -> {
+
+                if (controllerClass == PedidoController.class) {
+                    return new PedidoController(pedidoRepository);
+                }
+
+                throw new IllegalStateException(
+                        "Controlador no reconocido: "
+                                + controllerClass.getName()
+                );
+            });
+
             Stage ventanaPedidos = new Stage();
             ventanaPedidos.setTitle("AnalogLab - Gestión de pedidos");
+
             ventanaPedidos.setScene(
                     new Scene(loader.load(), 1100, 800)
             );
@@ -460,8 +492,10 @@ public class MaterialController {
             ventanaPedidos.show();
 
         } catch (IOException e) {
+
             mostrarError(
-                    "No se pudo abrir la ventana de pedidos: " + e.getMessage()
+                    "No se pudo abrir la ventana de pedidos: "
+                            + e.getMessage()
             );
         }
     }

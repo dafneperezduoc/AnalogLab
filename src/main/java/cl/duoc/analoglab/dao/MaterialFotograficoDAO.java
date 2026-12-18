@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class MaterialFotograficoDAO {
+public class MaterialFotograficoDAO implements MaterialFotograficoDAOInterface {
 
     public List<MaterialFotografico> listarTodos() throws SQLException {
 
