@@ -273,6 +273,91 @@ public class PedidoController {
     }
 
     @FXML
+    private void mostrarDetallesPedido() {
+
+        Pedido pedidoSeleccionado = tablaPedidos.getSelectionModel()
+                .getSelectedItem();
+
+        if (pedidoSeleccionado == null) {
+            mostrarError("Selecciona un pedido de la tabla.");
+            return;
+        }
+
+        try {
+
+            List<DetallePedido> detalles = repository.obtenerDetallesPorPedido(
+                    pedidoSeleccionado.getIdPedido()
+            );
+
+            if (detalles.isEmpty()) {
+                mostrarInformacion("Este pedido no tiene servicios registrados.");
+                return;
+            }
+
+            TableView<DetallePedido> tablaDetalles = new TableView<>();
+
+            TableColumn<DetallePedido, String> colServicio =
+                    new TableColumn<>("Servicio");
+
+            colServicio.setCellValueFactory(dato ->
+                    new ReadOnlyStringWrapper(
+                            dato.getValue().getServicio().getNombre()
+                    ));
+
+            TableColumn<DetallePedido, Integer> colCantidad =
+                    new TableColumn<>("Cantidad");
+
+            colCantidad.setCellValueFactory(dato ->
+                    new ReadOnlyObjectWrapper<>(
+                            dato.getValue().getCantidad()
+                    ));
+
+            TableColumn<DetallePedido, String> colPrecio =
+                    new TableColumn<>("Precio unitario");
+
+            colPrecio.setCellValueFactory(dato ->
+                    new ReadOnlyStringWrapper(
+                            "$" + dato.getValue().getServicio()
+                                    .getPrecio().toPlainString()
+                    ));
+
+            TableColumn<DetallePedido, String> colSubtotal =
+                    new TableColumn<>("Subtotal");
+
+            colSubtotal.setCellValueFactory(dato ->
+                    new ReadOnlyStringWrapper(
+                            "$" + dato.getValue().getSubtotal().toPlainString()
+                    ));
+
+            tablaDetalles.getColumns().addAll(
+                    colServicio,
+                    colCantidad,
+                    colPrecio,
+                    colSubtotal
+            );
+
+            tablaDetalles.getItems().setAll(detalles);
+            tablaDetalles.setPrefHeight(220);
+            tablaDetalles.setPrefWidth(550);
+
+            Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+            alerta.setTitle("Detalles del pedido");
+            alerta.setHeaderText(
+                    "Servicios del pedido #" + pedidoSeleccionado.getIdPedido()
+            );
+
+            alerta.getDialogPane().setContent(tablaDetalles);
+            alerta.setResizable(true);
+            alerta.showAndWait();
+
+        } catch (SQLException e) {
+
+            mostrarError("No se pudieron consultar los detalles: "
+                    + e.getMessage());
+        }
+    }
+
+    @FXML
     private void limpiarFormulario() {
 
         comboCliente.setValue(null);

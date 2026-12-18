@@ -73,6 +73,7 @@
                 <Button text="Registrar pedido" onAction="#registrarPedido"/>
                 <Button text="Limpiar" onAction="#limpiarFormulario"/>
                 <Button text="Actualizar lista" onAction="#cargarPedidos"/>
+                <Button text="Ver detalles" onAction="#mostrarDetallesPedido"/>
             </HBox>
 
             <Label text="Pedidos registrados"

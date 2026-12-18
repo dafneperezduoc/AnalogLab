@@ -69,4 +69,9 @@ public class PedidoRepository {
         cargarPedidos();
         cargarMaterialesDisponibles();
     }
+    public List<DetallePedido> obtenerDetallesPorPedido(int idPedido)
+            throws SQLException {
+
+        return dao.listarDetallesPorPedido(idPedido);
+    }
 }

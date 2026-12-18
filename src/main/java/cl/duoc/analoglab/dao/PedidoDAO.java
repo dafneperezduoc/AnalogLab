@@ -284,4 +284,58 @@ public class PedidoDAO implements PedidoDAOInterface {
 
         return pedidos;
     }
+
+    @Override
+    public List<DetallePedido> listarDetallesPorPedido(int idPedido)
+            throws SQLException {
+
+        List<DetallePedido> detalles = new ArrayList<>();
+
+        String sql = """
+            SELECT
+                dp.id_detalle,
+                dp.cantidad,
+                dp.subtotal,
+                s.id_servicio,
+                s.nombre,
+                s.descripcion,
+                s.precio
+            FROM detalle_pedido dp
+            INNER JOIN servicio_fotografico s
+                ON dp.id_servicio = s.id_servicio
+            WHERE dp.id_pedido = ?
+            ORDER BY dp.id_detalle
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, idPedido);
+
+            try (ResultSet resultado = statement.executeQuery()) {
+
+                while (resultado.next()) {
+
+                    ServicioFotografico servicio = new ServicioFotografico(
+                            resultado.getInt("id_servicio"),
+                            resultado.getString("nombre"),
+                            resultado.getString("descripcion"),
+                            resultado.getBigDecimal("precio")
+                    );
+
+                    DetallePedido detalle = new DetallePedido(
+                            resultado.getInt("id_detalle"),
+                            resultado.getInt("cantidad"),
+                            resultado.getBigDecimal("subtotal"),
+                            null,
+                            servicio
+                    );
+
+                    detalles.add(detalle);
+                }
+            }
+        }
+
+        return detalles;
+    }
 }

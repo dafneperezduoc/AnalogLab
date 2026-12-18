@@ -22,4 +22,8 @@ public interface PedidoDAOInterface {
             throws SQLException;
 
     List<Pedido> listarPedidos() throws SQLException;
+
+    List<DetallePedido> listarDetallesPorPedido(int idPedido)
+            throws SQLException;
 }
+
