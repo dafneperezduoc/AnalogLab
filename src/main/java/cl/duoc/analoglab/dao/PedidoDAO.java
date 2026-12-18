@@ -126,9 +126,17 @@ public class PedidoDAO implements PedidoDAOInterface {
 
         String sqlMaterial = """
                 UPDATE material_fotografico
-                SET estado = 'En proceso'
+                SET estado = ?
                 WHERE id_material = ? AND estado = 'Disponible'
                 """;
+
+        String estadoMaterial = switch (pedido.getEstado()) {
+            case "RECIBIDO", "EN_PROCESO" -> "En proceso";
+            case "LISTO", "ENTREGADO" -> "Procesado";
+            default -> throw new SQLException(
+                    "Estado de pedido no válido: " + pedido.getEstado()
+            );
+        };
 
         try (Connection connection = DatabaseConnection.getConnection()) {
 
@@ -186,7 +194,8 @@ public class PedidoDAO implements PedidoDAOInterface {
                 // Cambiar estado del material
                 try (PreparedStatement statement = connection.prepareStatement(sqlMaterial)) {
 
-                    statement.setInt(1, pedido.getMaterial().getIdMaterial());
+                    statement.setString(1, estadoMaterial);
+                    statement.setInt(2, pedido.getMaterial().getIdMaterial());
 
                     int filas = statement.executeUpdate();
 
