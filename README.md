@@ -34,7 +34,7 @@ AnalogLab permite administrar materiales fotográficos y gestionar pedidos de re
 - Definir cantidades y calcular el total.
 - Registrar fechas de recepción y entrega.
 - Consultar los pedidos registrados.
-- Administrar el estado de los pedidos.
+- Registrar pedidos con un estado inicial y consultar su estado actual.
 
 ## Estructura del proyecto
 
