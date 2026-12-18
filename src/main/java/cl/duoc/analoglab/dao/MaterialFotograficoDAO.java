@@ -10,8 +10,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+
 
 public class MaterialFotograficoDAO {
 
@@ -88,4 +90,220 @@ public class MaterialFotograficoDAO {
 
         return materiales;
     }
+
+
+
+    public void guardar(MaterialFotografico material) throws SQLException {
+
+        String sqlMaterial = """
+            INSERT INTO material_fotografico
+            (marca, formato, sensibilidad_iso, numero_exposiciones, estado, tipo_material)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try {
+                int idGenerado;
+
+                String tipoMaterial;
+
+                if (material instanceof PeliculaColor) {
+                    tipoMaterial = "PeliculaColor";
+                } else if (material instanceof PeliculaBlancoNegro) {
+                    tipoMaterial = "PeliculaBlancoNegro";
+                } else {
+                    throw new SQLException("Tipo de material no válido.");
+                }
+
+                try (PreparedStatement statement = connection.prepareStatement(
+                        sqlMaterial, Statement.RETURN_GENERATED_KEYS)) {
+
+                    statement.setString(1, material.getMarca());
+                    statement.setString(2, material.getFormato().name());
+                    statement.setInt(3, material.getSensibilidadISO());
+                    statement.setInt(4, material.getNumeroExposiciones());
+                    statement.setString(5, material.getEstado());
+                    statement.setString(6, tipoMaterial);
+
+                    statement.executeUpdate();
+
+                    try (ResultSet resultado = statement.getGeneratedKeys()) {
+
+                        if (!resultado.next()) {
+                            throw new SQLException("No se pudo obtener el ID generado.");
+                        }
+
+                        idGenerado = resultado.getInt(1);
+                    }
+                }
+
+                material.setIdMaterial(idGenerado);
+
+                if (material instanceof PeliculaColor pelicula) {
+
+                    String sqlColor = """
+                        INSERT INTO pelicula_color
+                        (id_material, proceso_color, perfil_color)
+                        VALUES (?, ?, ?)
+                        """;
+
+                    try (PreparedStatement statement = connection.prepareStatement(sqlColor)) {
+
+                        statement.setInt(1, idGenerado);
+                        statement.setString(2, pelicula.getProcesoColor());
+                        statement.setString(3, pelicula.getPerfilColor());
+
+                        statement.executeUpdate();
+                    }
+
+                } else if (material instanceof PeliculaBlancoNegro pelicula) {
+
+                    String sqlBN = """
+                        INSERT INTO pelicula_blanco_negro
+                        (id_material, tipo_emulsion, revelador_recomendado)
+                        VALUES (?, ?, ?)
+                        """;
+
+                    try (PreparedStatement statement = connection.prepareStatement(sqlBN)) {
+
+                        statement.setInt(1, idGenerado);
+                        statement.setString(2, pelicula.getTipoEmulsion());
+                        statement.setString(3, pelicula.getReveladorRecomendado());
+
+                        statement.executeUpdate();
+                    }
+                }
+
+                connection.commit();
+
+            } catch (SQLException | RuntimeException e) {
+
+                connection.rollback();
+                throw e;
+
+            } finally {
+
+                connection.setAutoCommit(true);
+            }
+        }
+    }
+
+    public void actualizar(MaterialFotografico material) throws SQLException {
+
+        String sqlMaterial = """
+            UPDATE material_fotografico
+            SET marca = ?,
+                formato = ?,
+                sensibilidad_iso = ?,
+                numero_exposiciones = ?,
+                estado = ?
+            WHERE id_material = ?
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                // Actualizar datos generales
+                try (PreparedStatement statement = connection.prepareStatement(sqlMaterial)) {
+
+                    statement.setString(1, material.getMarca());
+                    statement.setString(2, material.getFormato().name());
+                    statement.setInt(3, material.getSensibilidadISO());
+                    statement.setInt(4, material.getNumeroExposiciones());
+                    statement.setString(5, material.getEstado());
+                    statement.setInt(6, material.getIdMaterial());
+
+                    int filas = statement.executeUpdate();
+
+                    if (filas == 0) {
+                        throw new SQLException("No existe un material con ese ID.");
+                    }
+                }
+
+                // Actualizar datos específicos de película a color
+                if (material instanceof PeliculaColor pelicula) {
+
+                    String sqlColor = """
+                        UPDATE pelicula_color
+                        SET proceso_color = ?,
+                            perfil_color = ?
+                        WHERE id_material = ?
+                        """;
+
+                    try (PreparedStatement statement = connection.prepareStatement(sqlColor)) {
+
+                        statement.setString(1, pelicula.getProcesoColor());
+                        statement.setString(2, pelicula.getPerfilColor());
+                        statement.setInt(3, material.getIdMaterial());
+
+                        if (statement.executeUpdate() == 0) {
+                            throw new SQLException("No se encontraron los datos de la película a color.");
+                        }
+                    }
+
+                    // Actualizar datos específicos de película blanco y negro
+                } else if (material instanceof PeliculaBlancoNegro pelicula) {
+
+                    String sqlBN = """
+                        UPDATE pelicula_blanco_negro
+                        SET tipo_emulsion = ?,
+                            revelador_recomendado = ?
+                        WHERE id_material = ?
+                        """;
+
+                    try (PreparedStatement statement = connection.prepareStatement(sqlBN)) {
+
+                        statement.setString(1, pelicula.getTipoEmulsion());
+                        statement.setString(2, pelicula.getReveladorRecomendado());
+                        statement.setInt(3, material.getIdMaterial());
+
+                        if (statement.executeUpdate() == 0) {
+                            throw new SQLException("No se encontraron los datos de la película blanco y negro.");
+                        }
+                    }
+
+                } else {
+                    throw new SQLException("Tipo de material no válido.");
+                }
+
+                connection.commit();
+
+            } catch (SQLException | RuntimeException e) {
+
+                connection.rollback();
+                throw e;
+
+            } finally {
+
+                connection.setAutoCommit(true);
+            }
+        }
+    }
+
+    public void eliminar(int idMaterial) throws SQLException {
+
+        String sql = """
+            DELETE FROM material_fotografico
+            WHERE id_material = ?
+            """;
+
+        try (Connection conexion = DatabaseConnection.getConnection();
+             PreparedStatement statement = conexion.prepareStatement(sql)) {
+
+            statement.setInt(1, idMaterial);
+
+            int filasAfectadas = statement.executeUpdate();
+
+            if (filasAfectadas == 0) {
+                throw new SQLException("No se encontró el material fotográfico.");
+            }
+        }
+    }
+
 }
