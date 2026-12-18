@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="cl.duoc.analoglab.controller.PedidoController">
+
+    <top>
+        <VBox spacing="8" style="-fx-padding: 15;">
+            <Label text="Gestión de pedidos"
+                   style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+
+            <Label text="Registro y seguimiento de pedidos fotográficos"
+                   style="-fx-font-size: 13px;"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="12" style="-fx-padding: 15;">
+
+            <TitledPane text="Datos del pedido" expanded="true">
+                <content>
+                    <GridPane hgap="12" vgap="10">
+                        <padding>
+                            <Insets top="12" right="12" bottom="12" left="12"/>
+                        </padding>
+
+                        <Label text="Cliente:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="comboCliente" prefWidth="250"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Material:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="comboMaterial" prefWidth="250"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                        <Label text="Fecha recepción:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <DatePicker fx:id="fechaRecepcion"
+                                    GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                        <Label text="Fecha entrega:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <DatePicker fx:id="fechaEntrega"
+                                    GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                        <Label text="Estado:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="comboEstado"
+                                  GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                        <Label text="Observaciones:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                        <TextArea fx:id="txtObservaciones"
+                                  prefRowCount="2" prefWidth="250"
+                                  GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                    </GridPane>
+                </content>
+            </TitledPane>
+
+            <TitledPane text="Servicios fotográficos" expanded="true">
+                <content>
+                    <VBox spacing="10" style="-fx-padding: 12;">
+                        <Label text="Selecciona los servicios que incluirá el pedido:"/>
+
+                        <VBox fx:id="contenedorServicios" spacing="8"/>
+
+                        <Label fx:id="lblTotal"
+                               text="Total: $0"
+                               style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    </VBox>
+                </content>
+            </TitledPane>
+
+            <HBox spacing="10">
+                <Button text="Registrar pedido" onAction="#registrarPedido"/>
+                <Button text="Limpiar" onAction="#limpiarFormulario"/>
+                <Button text="Actualizar lista" onAction="#cargarPedidos"/>
+            </HBox>
+
+            <Label text="Pedidos registrados"
+                   style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+            <TableView fx:id="tablaPedidos" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="55"/>
+                    <TableColumn fx:id="colCliente" text="Cliente" prefWidth="160"/>
+                    <TableColumn fx:id="colMaterial" text="Material" prefWidth="160"/>
+                    <TableColumn fx:id="colFecha" text="Recepción" prefWidth="110"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="120"/>
+                </columns>
+            </TableView>
+
+        </VBox>
+    </center>
+
+</BorderPane>

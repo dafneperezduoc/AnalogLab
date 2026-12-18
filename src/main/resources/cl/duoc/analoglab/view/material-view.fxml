@@ -26,6 +26,10 @@
 
                 <Button text="Actualizar lista"
                         onAction="#cargarMateriales"/>
+
+                <Button text="Gestión de pedidos"
+                        onAction="#abrirVentanaPedidos"
+                        style="-fx-background-color: #283593; -fx-text-fill: white;"/>
             </HBox>
         </VBox>
     </top>

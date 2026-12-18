@@ -8,6 +8,10 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.sql.SQLException;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import java.io.IOException;
 
 public class MaterialController {
 
@@ -436,5 +440,29 @@ public class MaterialController {
         alerta.setHeaderText("Ha ocurrido un problema");
         alerta.setContentText(mensaje);
         alerta.showAndWait();
+    }
+
+    @FXML
+    private void abrirVentanaPedidos() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/cl/duoc/analoglab/view/pedido-view.fxml"
+                    )
+            );
+
+            Stage ventanaPedidos = new Stage();
+            ventanaPedidos.setTitle("AnalogLab - Gestión de pedidos");
+            ventanaPedidos.setScene(
+                    new Scene(loader.load(), 1100, 800)
+            );
+
+            ventanaPedidos.show();
+
+        } catch (IOException e) {
+            mostrarError(
+                    "No se pudo abrir la ventana de pedidos: " + e.getMessage()
+            );
+        }
     }
 }
