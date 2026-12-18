@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="cl.duoc.analoglab.controller.MaterialController"
+            prefWidth="1050" prefHeight="700">
+
+    <top>
+        <VBox spacing="12" style="-fx-padding: 20;">
+            <Label text="ANALOGLAB | Materiales fotográficos"
+                   style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+
+            <HBox spacing="10">
+                <Label text="Filtrar por tipo:"/>
+                <ComboBox fx:id="cmbFiltroTipo"
+                          onAction="#filtrarMateriales"
+                          prefWidth="200"/>
+
+                <Label text="Filtrar por estado:"/>
+                <ComboBox fx:id="cmbFiltroEstado"
+                          onAction="#filtrarMateriales"
+                          prefWidth="180"/>
+
+                <Button text="Actualizar lista"
+                        onAction="#cargarMateriales"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tablaMateriales">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="55"/>
+                <TableColumn fx:id="colMarca" text="Marca" prefWidth="150"/>
+                <TableColumn fx:id="colFormato" text="Formato" prefWidth="90"/>
+                <TableColumn fx:id="colISO" text="ISO" prefWidth="75"/>
+                <TableColumn fx:id="colExposiciones" text="Exposiciones" prefWidth="105"/>
+                <TableColumn fx:id="colTipo" text="Tipo" prefWidth="180"/>
+                <TableColumn fx:id="colEstado" text="Estado" prefWidth="120"/>
+            </columns>
+        </TableView>
+    </center>
+
+    <bottom>
+        <VBox spacing="12" style="-fx-padding: 20;">
+            <Label text="Datos del material"
+                   style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+            <GridPane hgap="12" vgap="10">
+
+                <Label text="Tipo de película:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <ComboBox fx:id="cmbTipo"
+                          onAction="#actualizarCamposTipo"
+                          prefWidth="220"
+                          GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                <Label text="Marca:" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                <TextField fx:id="txtMarca"
+                           promptText="Ej: Kodak"
+                           GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                <Label text="Formato:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <ComboBox fx:id="cmbFormato"
+                          prefWidth="220"
+                          GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                <Label text="ISO:" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                <TextField fx:id="txtISO"
+                           promptText="Ej: 400"
+                           GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+
+                <Label text="Exposiciones:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                <TextField fx:id="txtExposiciones"
+                           promptText="Ej: 36"
+                           GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                <Label text="Estado:" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                <ComboBox fx:id="cmbEstado"
+                          prefWidth="220"
+                          GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+
+                <Label fx:id="lblCampo1" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                <TextField fx:id="txtCampo1"
+                           GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+                <Label fx:id="lblCampo2" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+                <TextField fx:id="txtCampo2"
+                           GridPane.columnIndex="3" GridPane.rowIndex="3"/>
+
+            </GridPane>
+
+            <HBox spacing="10">
+                <Button text="Guardar"
+                        onAction="#guardarMaterial"
+                        style="-fx-background-color: #2e7d32; -fx-text-fill: white;"/>
+
+                <Button text="Actualizar"
+                        onAction="#actualizarMaterial"/>
+
+                <Button text="Eliminar"
+                        onAction="#eliminarMaterial"
+                        style="-fx-background-color: #c62828; -fx-text-fill: white;"/>
+
+                <Button text="Limpiar"
+                        onAction="#limpiarFormulario"/>
+            </HBox>
+        </VBox>
+    </bottom>
+
+    <padding>
+        <Insets top="10" right="15" bottom="10" left="15"/>
+    </padding>
+
+</BorderPane>
